@@ -48,8 +48,12 @@ api.root.addResource('whoami').addMethod('GET', integration, {
 api.root.addResource('boom').addMethod('GET', integration);
 
 // ---------- CloudWatch monitoring ----------
+// Dashboard and alarm names must be unique per account and region, so add a suffix for the
+// environment (the git branch when hosted on Amplify, "sandbox" for local sandboxes).
+const envTag = (process.env.AWS_BRANCH ?? 'sandbox').replace(/[^A-Za-z0-9_-]/g, '-');
+
 const dashboard = new Dashboard(apiStack, 'MonitoringDashboard', {
-  dashboardName: 'PhotoApp-Monitoring',
+  dashboardName: `PhotoApp-Monitoring-${envTag}`,
 });
 dashboard.addWidgets(
   new GraphWidget({
@@ -63,7 +67,7 @@ dashboard.addWidgets(
 );
 
 new Alarm(apiStack, 'RestLambdaErrorAlarm', {
-  alarmName: 'PhotoApp-RestLambda-Errors',
+  alarmName: `PhotoApp-RestLambda-Errors-${envTag}`,
   metric: lambdaFn.metricErrors(),
   threshold: 1,
   evaluationPeriods: 1,
